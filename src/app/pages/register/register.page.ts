@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { IonContent, IonInput, IonButton, IonText, IonAvatar } from '@ionic/angular';
 import { AuthService } from '../../services/auth.service';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 
 @Component({
   selector: 'app-register',
@@ -16,6 +17,7 @@ import { AuthService } from '../../services/auth.service';
         <img [src]="photo || 'https://placehold.co/100'" alt="photo" />
       </ion-avatar>
     </div>
+   <ion-button expand="block" fill="outline" (click)="takePhoto()">📷 Prendre une photo</ion-button>
     <ion-input label="Nom" labelPlacement="floating" fill="outline" [(ngModel)]="nom"></ion-input><br />
     <ion-input label="Prénom" labelPlacement="floating" fill="outline" [(ngModel)]="prenom"></ion-input><br />
     <ion-input label="Âge" labelPlacement="floating" fill="outline" type="number" [(ngModel)]="age"></ion-input><br />
@@ -39,4 +41,18 @@ export class RegisterPage {
       this.router.navigate(['/home']);
     } catch (e: any) { this.error = e.message; }
   }
+
+  async takePhoto() {
+  try {
+    const img = await Camera.getPhoto({
+      quality: 40,
+      width: 300,
+      resultType: CameraResultType.DataUrl,
+      source: CameraSource.Camera,
+    });
+    this.photo = img.dataUrl ?? '';
+  } catch {
+    // l'utilisateur a annulé
+  }
+}
 }
