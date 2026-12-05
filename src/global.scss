@@ -34,4 +34,39 @@
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+@import '@ionic/angular/css/palettes/dark.always.css';
+
+
+/* ---------- Thème CinéMatch ---------- */
+:root {
+  --cm-bg: #14161f;        // fond : salle obscure
+  --cm-surface: #1e2130;   // cartes, champs
+  --cm-line: #2c3045;      // contours
+  --cm-text: #f1ece3;
+  --cm-muted: #9a9cae;
+  --cm-gold: #e8b04a;      // lumière du projecteur
+  --cm-gold-ink: #2a1d05;
+  --cm-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+:root:root, :root.ios:root, :root.md:root {
+  --ion-font-family: 'Figtree', system-ui, sans-serif;
+  --ion-background-color: var(--cm-bg);
+  --ion-background-color-rgb: 20, 22, 31;
+  --ion-text-color: var(--cm-text);
+  --ion-text-color-rgb: 241, 236, 227;
+  --ion-toolbar-background: var(--cm-bg);
+  --ion-toolbar-color: var(--cm-text);
+  --ion-border-color: var(--cm-line);
+  --ion-item-background: var(--cm-surface);
+
+  --ion-color-primary: #e8b04a;
+  --ion-color-primary-rgb: 232, 176, 74;
+  --ion-color-primary-contrast: #2a1d05;
+  --ion-color-primary-contrast-rgb: 42, 29, 5;
+  --ion-color-primary-shade: #cc9b41;
+  --ion-color-primary-tint: #ebb85c;
+}
+
+h1, h2, h3 { font-family: var(--cm-display); }
