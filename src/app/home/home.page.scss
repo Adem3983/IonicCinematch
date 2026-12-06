@@ -1,9 +1,8 @@
 .top { padding: calc(var(--ion-safe-area-top, 0px) + 20px) 16px 4px; }
 
-.brand {
-  margin: 0 0 12px; font-family: var(--cm-display);
-  font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em;
-}
+.row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.brand { margin: 0; font-family: var(--cm-display); font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; }
+.link { color: var(--cm-gold); font-weight: 600; text-decoration: none; padding: 8px 0; }
 
 .search {
   padding: 0;

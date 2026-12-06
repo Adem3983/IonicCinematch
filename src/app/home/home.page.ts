@@ -1,15 +1,15 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { IonContent, IonSearchbar, IonHeader, IonToolbar, IonTitle } from '@ionic/angular';
+import { IonContent, IonSearchbar } from '@ionic/angular';
 import { MovieService } from '../services/movie.service';
 import { MovieCardComponent } from '../components/movie-card/movie-card.component';
 import { Movie } from '../models';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
-  imports: [IonTitle, IonToolbar, IonHeader, IonContent, IonSearchbar, MovieCardComponent],
-})
+  imports: [IonContent, IonSearchbar, MovieCardComponent, RouterLink],})
 export class HomePage implements OnInit {
   private movies = inject(MovieService);
   list = signal<Movie[]>([]);
