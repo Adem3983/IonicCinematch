@@ -5,6 +5,9 @@ export interface Movie {
   year: number;
   genres: string[];
   actors: string[];
+  overview?: string;
+  rating?: number;    // note sur 10
+  runtime?: number;   // durée en minutes
 }
 
 export interface AppUser {
