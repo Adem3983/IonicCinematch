@@ -11,6 +11,8 @@ export class MovieService {
   private img = 'https://image.tmdb.org/t/p/w500';
   private genreMap = new Map<number, string>();
 
+   private cache = new Map<number, Movie>();
+
   private get<T>(path: string, params: Record<string, string | number> = {}) {
     return firstValueFrom(
       this.http.get<T>(`${this.base}${path}`, {
@@ -55,8 +57,12 @@ export class MovieService {
 
   // détail complet avec acteurs (utile pour les recommandations)
   async details(id: number): Promise<Movie> {
+    const cached = this.cache.get(id);
+    if (cached) return cached;
     const m = await this.get<any>(`/movie/${id}`, { append_to_response: 'credits' });
-    return this.toMovie(m);
+    const movie = this.toMovie(m);
+    this.cache.set(id, movie);
+    return movie;
   }
 
     // convertit les noms de genres ("Action") en identifiants TMDB, dans le même ordre
