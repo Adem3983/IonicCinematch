@@ -2,6 +2,8 @@
 
 .row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .brand { margin: 0; font-family: var(--cm-display); font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; }
+.links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 16px; }
+.link[role="button"] { cursor: pointer; color: var(--cm-muted); }
 .link { color: var(--cm-gold); font-weight: 600; text-decoration: none; padding: 8px 0; }
 
 .search {

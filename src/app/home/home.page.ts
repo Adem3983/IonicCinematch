@@ -1,17 +1,25 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { IonContent, IonSearchbar } from '@ionic/angular';
 import { MovieService } from '../services/movie.service';
+import { AuthService } from '../services/auth.service';
+import { CatalogService } from '../services/catalog.service';
 import { MovieCardComponent } from '../components/movie-card/movie-card.component';
 import { Movie } from '../models';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
-  imports: [IonContent, IonSearchbar, MovieCardComponent, RouterLink],})
+  imports: [IonContent, IonSearchbar, MovieCardComponent, RouterLink],
+})
 export class HomePage implements OnInit {
   private movies = inject(MovieService);
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  private catalogService = inject(CatalogService);
+  isAdmin = signal(false);
+  catalog = signal<Movie[]>([]);
   list = signal<Movie[]>([]);
   loading = signal(true);
   query = signal('');
@@ -19,13 +27,23 @@ export class HomePage implements OnInit {
   private timer?: any;
   private req = 0;
 
-  ngOnInit() { this.load(''); }
+  ngOnInit() {
+    this.load('');
+    this.auth.currentProfile().then(p => this.isAdmin.set(p?.role === 'admin'));
+    this.catalogService.list().then(c => this.catalog.set(c)).catch(() => {});
+  }
 
   onSearch(ev: any) {
     const q = (ev.detail.value ?? '').trim();
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.load(q), 400);
   }
+
+  async logout() {
+    await this.auth.logout();
+    this.router.navigate(['/login']);
+  }
+
 
   private async load(q: string) {
     const id = ++this.req;

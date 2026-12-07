@@ -1,11 +1,23 @@
 <ion-content [fullscreen]="true">
   <header class="top">
-        <div class="row">
+    <div class="row">
       <h1 class="brand">CinéMatch</h1>
-      <a class="link" routerLink="/matches">Correspondances</a>
+      <nav class="links">
+        <a class="link" routerLink="/playlist">Ma playlist</a>
+        <a class="link" routerLink="/matches">Correspondances</a>
+        @if (isAdmin()) { <a class="link" routerLink="/admin/users">Administration</a> }
+        <a class="link" role="button" (click)="logout()">Déconnexion</a>
+      </nav>
     </div>
     <ion-searchbar class="search" placeholder="Rechercher un film" (ionInput)="onSearch($event)"></ion-searchbar>
   </header>
+
+  @if (catalog().length && !query()) {
+    <h2 class="section">Sélection de l'équipe</h2>
+    <div class="grid">
+      @for (m of catalog(); track m.id) { <app-movie-card [movie]="m" /> }
+    </div>
+  }
 
   <h2 class="section">
     {{ query() ? 'Résultats pour « ' + query() + ' »' : 'Films populaires' }}
