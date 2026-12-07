@@ -45,14 +45,21 @@ export class HomePage implements OnInit {
   }
 
 
-  private async load(q: string) {
+    private async load(q: string) {
     const id = ++this.req;
     const query = q.length >= 2 ? q : '';
     this.loading.set(true);
     this.query.set(query);
     let res: Movie[] = [];
     try {
-      res = query ? await this.movies.search(query) : await this.movies.popular();
+      if (query) {
+        // films de la base de départ d'abord, puis résultats TMDB sans doublon
+        const local = this.catalog().filter(m => m.title.toLowerCase().includes(query.toLowerCase()));
+        const remote = (await this.movies.search(query)).filter(m => !local.some(l => l.id === m.id));
+        res = [...local, ...remote];
+      } else {
+        res = await this.movies.popular();
+      }
     } catch { /* on affiche la liste vide */ }
     if (id !== this.req) return;   // une recherche plus récente a pris le relais
     this.list.set(res);
