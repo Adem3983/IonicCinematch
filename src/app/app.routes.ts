@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './guards';
+import { authGuard, guestGuard, adminGuard } from './guards';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -9,6 +9,8 @@ export const routes: Routes = [
   { path: 'movie/:id', canActivate: [authGuard], loadComponent: () => import('./pages/movie-detail/movie-detail.page').then(m => m.MovieDetailPage) },
   { path: 'playlist', canActivate: [authGuard], loadComponent: () => import('./pages/playlist/playlist.page').then(m => m.PlaylistPage) },
   { path: 'matches', canActivate: [authGuard], loadComponent: () => import('./pages/matches/matches.page').then(m => m.MatchesPage) },
-  // à venir : { path: 'admin', canActivate: [authGuard, adminGuard], ... }
+  { path: 'admin', redirectTo: 'admin/users', pathMatch: 'full' },
+  { path: 'admin/users', canActivate: [authGuard, adminGuard], loadComponent: () => import('./pages/admin/admin-users.page').then(m => m.AdminUsersPage) },
+  { path: 'admin/movies', canActivate: [authGuard, adminGuard], loadComponent: () => import('./pages/admin/admin-movies.page').then(m => m.AdminMoviesPage) },
   { path: '**', redirectTo: 'home' },
 ];
