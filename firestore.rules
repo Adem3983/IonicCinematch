@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /users/{uid} {
+      // tout utilisateur connecté peut lire les profils (nécessaire au matching)
+      allow read: if signedIn();
+
+      // inscription : son propre profil, comme simple utilisateur actif
+      allow create: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.role == 'user'
+                    && request.resource.data.active == true;
+
+      // un utilisateur modifie son profil (favoris...) mais ni son rôle ni son statut
+      allow update: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.role == resource.data.role
+                    && request.resource.data.active == resource.data.active;
+
+      // l'admin peut seulement activer / désactiver un compte
+      allow update: if isAdmin()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active']);
+
+      allow delete: if false;   // on désactive, on ne supprime jamais
+    }
+
+    match /movies/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+  }
+}
