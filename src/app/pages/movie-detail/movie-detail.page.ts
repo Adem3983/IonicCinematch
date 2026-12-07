@@ -5,7 +5,12 @@ import {
 import { MovieService } from '../../services/movie.service';
 import { RecommendationService, SimilarMovie } from '../../services/recommendation.service';
 import { MovieCardComponent } from '../../components/movie-card/movie-card.component';
+import { FavoritesService } from '../../services/favorites.service';
+import { addIcons } from 'ionicons';
+import { heart, heartOutline, star } from 'ionicons/icons';
 import { Movie } from '../../models';
+
+addIcons({ heart, heartOutline, star });
 
 @Component({
   selector: 'app-movie-detail',
@@ -38,6 +43,10 @@ import { Movie } from '../../models';
                 <span class="rating"><ion-icon name="star"></ion-icon>{{ r.toFixed(1) }}</span>
               }
             </div>
+            <button class="fav" [class.on]="isFav()" (click)="toggleFav(m.id)">
+              <ion-icon [name]="isFav() ? 'heart' : 'heart-outline'"></ion-icon>
+              {{ isFav() ? 'Dans ma playlist' : 'Ajouter à ma playlist' }}
+            </button>
           </div>
         </div>
       </section>
@@ -102,6 +111,13 @@ import { Movie } from '../../models';
     .facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 0.9rem; color: var(--cm-muted); }
     .rating { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--cm-gold); }
 
+    .fav {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 8px 14px;
+      border-radius: 999px; font-weight: 600; cursor: pointer; color: var(--cm-text);
+      background: rgba(20, 22, 31, 0.6); border: 1px solid var(--cm-line);
+    }
+    .fav.on { color: var(--cm-gold); border-color: var(--cm-gold); }
+
     .body { padding: 4px 16px 40px; max-width: 760px; margin: 0 auto; }
     .genres { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
     .chip { padding: 5px 12px; border: 1px solid var(--cm-line); border-radius: 999px; font-size: 0.85rem; }
@@ -123,6 +139,7 @@ import { Movie } from '../../models';
 export class MovieDetailPage implements OnInit {
   private movies = inject(MovieService);
   private reco = inject(RecommendationService);
+  private favorites = inject(FavoritesService);
 
   id = input.required<string>();
   movie = signal<Movie | null>(null);
@@ -136,6 +153,12 @@ export class MovieDetailPage implements OnInit {
       this.similar.set(await this.reco.similarTo(m));
     } catch { /* la liste reste vide */ }
     this.loadingSimilar.set(false);
+  }
+
+  isFav() { return this.favorites.isFavorite(+this.id()); }
+
+  async toggleFav(movieId: number) {
+    try { await this.favorites.toggle(movieId); } catch { /* non connecté : rien à faire */ }
   }
 
   duration(min: number) {
