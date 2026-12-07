@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Firestore, collection, deleteDoc, doc, getDocs, setDoc } from '@angular/fire/firestore';
+import { Firestore, collection, deleteDoc, doc, getDocs, setDoc, getDoc } from '@angular/fire/firestore';
 import { Movie } from '../models';
 
 // Films ajoutés par l'administrateur (collection Firestore "movies")
@@ -20,5 +20,10 @@ export class CatalogService {
 
   remove(id: number) {
     return deleteDoc(doc(this.db, 'movies', String(id)));
+  }
+
+  async get(id: number): Promise<Movie | null> {
+    const snap = await getDoc(doc(this.db, 'movies', String(id)));
+    return snap.exists() ? (snap.data() as Movie) : null;
   }
 }

@@ -22,3 +22,8 @@ export interface AppUser {
   createdAt: number;
   favorites?: number[];
 }
+
+// Les films créés par l'admin ont un identifiant très grand (Date.now()),
+// pour ne jamais entrer en collision avec les identifiants TMDB.
+export const CUSTOM_ID_MIN = 1_000_000_000;
+export const isCustomId = (id: number) => id >= CUSTOM_ID_MIN;

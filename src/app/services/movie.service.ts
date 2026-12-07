@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Movie } from '../models';
+import { CatalogService } from './catalog.service';
+import { isCustomId, Movie } from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class MovieService {
@@ -10,6 +12,7 @@ export class MovieService {
   private base = 'https://api.themoviedb.org/3';
   private img = 'https://image.tmdb.org/t/p/w500';
   private genreMap = new Map<number, string>();
+  private catalog = inject(CatalogService);
 
    private cache = new Map<number, Movie>();
 
@@ -56,11 +59,19 @@ export class MovieService {
   }
 
   // détail complet avec acteurs (utile pour les recommandations)
-  async details(id: number): Promise<Movie> {
+    async details(id: number): Promise<Movie> {
     const cached = this.cache.get(id);
     if (cached) return cached;
-    const m = await this.get<any>(`/movie/${id}`, { append_to_response: 'credits' });
-    const movie = this.toMovie(m);
+
+    let movie: Movie;
+    if (isCustomId(id)) {
+      const custom = await this.catalog.get(id);       // film créé par l'admin
+      if (!custom) throw new Error('Film introuvable');
+      movie = custom;
+    } else {
+      const m = await this.get<any>(`/movie/${id}`, { append_to_response: 'credits' });
+      movie = this.toMovie(m);
+    }
     this.cache.set(id, movie);
     return movie;
   }
@@ -83,5 +94,10 @@ export class MovieService {
       page,
     });
     return r.results.map((m: any) => this.toMovie(m));
+  }
+
+    async genres(): Promise<string[]> {
+    await this.loadGenres();
+    return [...this.genreMap.values()].sort((a, b) => a.localeCompare(b, 'fr'));
   }
 }
