@@ -2,7 +2,6 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Movie } from '../models';
 import { CatalogService } from './catalog.service';
 import { isCustomId, Movie } from '../models';
 
