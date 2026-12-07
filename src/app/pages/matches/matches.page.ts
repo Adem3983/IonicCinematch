@@ -3,10 +3,8 @@ import {
   IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonSpinner,
 } from '@ionic/angular';
 import { MIN_MATCH, UserMatch } from '../../services/matching';
-import { mockMatches } from './mock-data';
-
-// passer à false quand les favoris Firestore seront prêts (étape 7)
-const USE_MOCK = true;
+import { AuthService } from '../../services/auth.service';
+import { MatchingService } from '../../services/matching.service';
 
 @Component({
   selector: 'app-matches',
@@ -87,6 +85,9 @@ const USE_MOCK = true;
   `],
 })
 export class MatchesPage implements OnInit {
+  private auth = inject(AuthService);
+  private matching = inject(MatchingService);
+
   min = MIN_MATCH;
   matches = signal<UserMatch[]>([]);
   loading = signal(true);
@@ -94,7 +95,8 @@ export class MatchesPage implements OnInit {
 
   async ngOnInit() {
     try {
-      this.matches.set(USE_MOCK ? mockMatches() : []);
+      const me = await this.auth.currentProfile();
+      this.matches.set(me ? await this.matching.findMatches(me) : []);
     } catch {
       this.error.set('Impossible de charger les correspondances.');
     }
