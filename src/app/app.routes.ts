@@ -12,5 +12,6 @@ export const routes: Routes = [
   { path: 'admin', redirectTo: 'admin/users', pathMatch: 'full' },
   { path: 'admin/users', canActivate: [authGuard, adminGuard], loadComponent: () => import('./pages/admin/admin-users.page').then(m => m.AdminUsersPage) },
   { path: 'admin/movies', canActivate: [authGuard, adminGuard], loadComponent: () => import('./pages/admin/admin-movies.page').then(m => m.AdminMoviesPage) },
+    { path: 'admin/movies/new', canActivate: [authGuard, adminGuard], loadComponent: () => import('./pages/admin/admin-movie-form.page').then(m => m.AdminMovieFormPage) },
   { path: '**', redirectTo: 'home' },
 ];

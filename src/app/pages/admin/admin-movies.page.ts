@@ -5,7 +5,7 @@ import {
 } from '@ionic/angular';
 import { MovieService } from '../../services/movie.service';
 import { CatalogService } from '../../services/catalog.service';
-import { Movie } from '../../models';
+import { Movie, isCustomId } from '../../models';
 
 @Component({
   selector: 'app-admin-movies',
@@ -21,7 +21,7 @@ import { Movie } from '../../models';
 
   <ion-content>
     <p class="intro">Recherchez un film et ajoutez-le à la base de départ. <a routerLink="/admin/users">Gérer les utilisateurs</a></p>
-    <ion-searchbar class="search" placeholder="Rechercher un film à ajouter" debounce="400"
+    <a class="create" routerLink="/admin/movies/new">Créer un film hors TMDB</a>    <ion-searchbar class="search" placeholder="Rechercher un film à ajouter" debounce="400"
       (ionInput)="onSearch($event)"></ion-searchbar>
 
     @if (message()) { <p class="msg">{{ message() }}</p> }
@@ -46,7 +46,7 @@ import { Movie } from '../../models';
       <div class="list">
         @for (m of catalog(); track m.id) {
           <div class="item">
-            <div class="t"><strong>{{ m.title }}</strong><span>{{ m.year || '' }}</span></div>
+            <div class="t"><strong>{{ m.title }}</strong><span>{{ m.year || '' }}@if (isCustom(m.id)) { · film personnalisé }</span></div>
             <button class="danger" (click)="remove(m.id)">Retirer</button>
           </div>
         }
@@ -67,12 +67,17 @@ import { Movie } from '../../models';
     button { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--cm-gold); background: transparent; color: var(--cm-gold); font-weight: 600; cursor: pointer; }
     button.danger { border-color: var(--cm-line); color: var(--cm-muted); }
     .done { color: var(--cm-muted); font-size: 0.9rem; }
+        .create {
+      display: inline-block; margin: 0 16px 12px; padding: 8px 16px; border-radius: 999px;
+      background: var(--cm-gold); color: var(--cm-gold-ink); font-weight: 600; text-decoration: none;
+    }
   `],
 })
 export class AdminMoviesPage implements OnInit {
   private movies = inject(MovieService);
   private catalogService = inject(CatalogService);
 
+  isCustom = isCustomId;
   results = signal<Movie[]>([]);
   catalog = signal<Movie[]>([]);
   message = signal('');
